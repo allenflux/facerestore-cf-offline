@@ -1,25 +1,20 @@
-# facerestore cf
+<h1 align="center"><img width="100%" src="docs-cn/art/header.svg" alt="FaceRestore CF · 定位人脸并修复模糊的面部细节"></h1>
+
+<p align="center"><a href="#catalog"><img src="docs-cn/art/catalog.svg" alt="节点索引" width="144"></a>　<a href="#install"><img src="docs-cn/art/setup.svg" alt="安装指南" width="144"></a></p>
 
 使用人脸修复模型改善小尺寸或细节模糊的人像。可以先裁出面部检查检测结果，再将加载的模型接入修复节点处理原图。
 
-[节点索引](#catalog)　·　[打包说明](PACKAGING.md)　·　[原版说明](#original)
-
 ## 使用示例
 
-```mermaid
-flowchart LR
-    A["加载待修复人像"] --> B["裁出面部检查定位"] --> C["载入人脸修复模型"] --> D["修复原图并对照细节"]
-    style A fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-    style B fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95
-    style C fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95
-    style D fill:#ccfbf1,stroke:#0d9488,color:#134e4a
-```
+![加载待修复人像 → 裁出面部检查定位 → 载入人脸修复模型 → 修复原图并对照细节](docs-cn/art/workflow.svg)
+
+<a name="install"></a>
 
 ## 安装与定位
 
 接口参考版本 **1.0.3**　·　**3** 个节点　·　部署基线 **Linux x86_64 / Python 3.12 / ComfyUI 0.48.1**
 
-在已配置对应 Registry 的 ComfyUI 环境中，使用以下命令安装指定版本。`--no-deps` 会跳过依赖安装，运行时使用镜像和包内提供的依赖。
+配置好对应的 Registry 后，执行以下命令。`--no-deps` 会跳过依赖安装，运行时使用镜像和包内提供的依赖。
 
 ```bash
 comfy node install facerestore-cf-offline@1.0.3 --mode local --no-deps --exit-on-fail
@@ -31,7 +26,7 @@ comfy node install facerestore-cf-offline@1.0.3 --mode local --no-deps --exit-on
 
 ## 节点索引
 
-点击节点名查看接线图。蓝色表示必填项，橙色表示可选项，绿色表示输出。`COMBO` 表示下拉选择。端口较多时，图中每组展示前四项，完整顺序见图下方的表格。
+点击节点名查看接线图。实线表示必填输入或输出，虚线表示可选输入。`COMBO` 表示下拉选择。端口较多时，图中每组展示前四项，完整顺序见图下方的表格。
 
 | 节点接线图 | 工作流 class_type | 必填 / 可选 | 输出类型 |
 |:---|:---|---:|:---|
@@ -45,15 +40,7 @@ comfy node install facerestore-cf-offline@1.0.3 --mode local --no-deps --exit-on
 
 工作流标识 `CropFace`　·　菜单 `facerestore_cf`
 
-```mermaid
-flowchart LR
-    N["CropFace"]
-    A["image · IMAGE<br/>facedetection · COMBO"] -->|必填| N
-    N -->|输出| Z["IMAGE"]
-    style N fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95
-    style A fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-    style Z fill:#ccfbf1,stroke:#0d9488,color:#134e4a
-```
+![CropFace · 接线图](docs-cn/art/node-001.svg)
 
 | 方向 | 端口或参数 | 数据类型 | 说明或取值 |
 |:---|:---|:---|:---|
@@ -67,15 +54,7 @@ flowchart LR
 
 工作流标识 `FaceRestoreCFWithModel`　·　菜单 `facerestore_cf`
 
-```mermaid
-flowchart LR
-    N["FaceRestoreCFWithModel"]
-    A["facerestore_model · FACERESTORE_MODEL<br/>image · IMAGE<br/>facedetection · COMBO<br/>codeformer_fidelity · FLOAT"] -->|必填| N
-    N -->|输出| Z["IMAGE"]
-    style N fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95
-    style A fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-    style Z fill:#ccfbf1,stroke:#0d9488,color:#134e4a
-```
+![FaceRestoreCFWithModel · 接线图](docs-cn/art/node-002.svg)
 
 | 方向 | 端口或参数 | 数据类型 | 说明或取值 |
 |:---|:---|:---|:---|
@@ -91,20 +70,16 @@ flowchart LR
 
 工作流标识 `FaceRestoreModelLoader`　·　菜单 `facerestore_cf`
 
-```mermaid
-flowchart LR
-    N["FaceRestoreModelLoader"]
-    A["model_name · COMBO"] -->|必填| N
-    N -->|输出| Z["FACERESTORE_MODEL"]
-    style N fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95
-    style A fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-    style Z fill:#ccfbf1,stroke:#0d9488,color:#134e4a
-```
+![FaceRestoreModelLoader · 接线图](docs-cn/art/node-003.svg)
 
 | 方向 | 端口或参数 | 数据类型 | 说明或取值 |
 |:---|:---|:---|:---|
 | 必填 | `model_name` | `COMBO` | 下拉选项 |
 | 输出 1 | `FACERESTORE_MODEL` | `FACERESTORE_MODEL` | — |
+
+## 参考资料
+
+[打包说明](PACKAGING.md)　 / 　[原版说明](#original)
 
 <a name="original"></a>
 
