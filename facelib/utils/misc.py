@@ -1,4 +1,4 @@
-import cv2
+from ..._offline_cv2 import cv2
 import os
 import os.path as osp
 import torch
@@ -86,29 +86,12 @@ def img2tensor(imgs, bgr2rgb=True, float32=True):
 
 
 def load_file_from_url(url, model_dir=None, progress=True, file_name=None):
-    """Ref:https://github.com/1adrianb/face-alignment/blob/master/face_alignment/utils.py
-    """
-    if model_dir is None:
-        hub_dir = get_dir()
-        model_dir = os.path.join(hub_dir, 'checkpoints')
-
-    os.makedirs(os.path.join(ROOT_DIR, model_dir), exist_ok=True)
-
-    parts = urlparse(url)
-    filename = os.path.basename(parts.path)
-    if file_name is not None:
-        filename = file_name
-    
-    model_path = folder_paths.get_full_path("facedetection_models", filename)
-    if model_path:
-        return model_path
-
-    cached_file = os.path.abspath(os.path.join(ROOT_DIR, model_dir, filename))
-    if not os.path.exists(cached_file):
-        print(f'Downloading: "{url}" to {cached_file}\n')
-        download_url_to_file(url, cached_file, hash_prefix=None, progress=progress)
-    return cached_file
-
+    from pathlib import Path
+    name = Path(file_name or urlparse(url).path).name
+    target = Path(folder_paths.models_dir) / "facedetection" / name
+    if not target.is_file():
+        raise FileNotFoundError(f"缺少本地人脸模型 {name}，请放置到 {target} 后重试。")
+    return str(target)
 
 def scandir(dir_path, suffix=None, recursive=False, full_path=False):
     """Scan a directory to find the interested files.

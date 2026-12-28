@@ -1,4 +1,4 @@
-import cv2
+from ..._offline_cv2 import cv2
 import lmdb
 import sys
 from multiprocessing import Pool

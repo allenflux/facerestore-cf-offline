@@ -12,14 +12,14 @@ def _load_offline_mem_helper():
         _sp.loader.exec_module(_m)
     return _m
 _om = _load_offline_mem_helper()
-import cv2
+from ..._offline_cv2 import cv2
 import math
 import numpy as np
 import os
 import queue
 import threading
 import torch
-from basicsr.utils.download_util import load_file_from_url
+from ...basicsr.utils.download_util import load_file_from_url
 from torch.nn import functional as F
 
 # ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -21,14 +21,15 @@ def download_file_from_google_drive(file_id, save_path):
     URL = 'https://docs.google.com/uc?export=download'
     params = {'id': file_id}
 
-    response = session.get(URL, params=params, stream=True)
+    response = session.get(URL, params=params, stream=True, timeout=(10, 30))
     token = get_confirm_token(response)
     if token:
+        response.close()
         params['confirm'] = token
-        response = session.get(URL, params=params, stream=True)
+        response = session.get(URL, params=params, stream=True, timeout=(10, 30))
 
     # get file size
-    response_file_size = session.get(URL, params=params, stream=True, headers={'Range': 'bytes=0-2'})
+    response_file_size = session.get(URL, params=params, stream=True, headers={'Range': 'bytes=0-2'}, timeout=(10, 15))
     print(response_file_size)
     if 'Content-Range' in response_file_size.headers:
         file_size = int(response_file_size.headers['Content-Range'].split('/')[1])
@@ -53,15 +54,24 @@ def save_response_content(response, destination, file_size=None, chunk_size=3276
     else:
         pbar = None
 
+    import time as _time
+    _max_bytes = 2 * 1024 * 1024 * 1024
+    _deadline = _time.monotonic() + 300.0
+    if file_size is not None and file_size > _max_bytes:
+        raise ValueError(f"Download exceeds {_max_bytes} byte limit.")
     with open(destination, 'wb') as f:
         downloaded_size = 0
         for chunk in response.iter_content(chunk_size):
-            downloaded_size += chunk_size
+            if _time.monotonic() > _deadline:
+                raise TimeoutError("Download exceeded 300s wall-clock deadline.")
+            if chunk:  # filter out keep-alive new chunks
+                downloaded_size += len(chunk)
+                if downloaded_size > _max_bytes:
+                    raise ValueError(f"Download exceeds {_max_bytes} byte limit.")
+                f.write(chunk)
             if pbar is not None:
                 pbar.update(1)
                 pbar.set_description(f'Download {sizeof_fmt(downloaded_size)} / {readable_file_size}')
-            if chunk:  # filter out keep-alive new chunks
-                f.write(chunk)
         if pbar is not None:
             pbar.close()
 
@@ -90,6 +100,7 @@ def load_file_from_url(url, model_dir=None, progress=True, file_name=None):
         filename = file_name
     cached_file = os.path.abspath(os.path.join(model_dir, filename))
     if not os.path.exists(cached_file):
+        from ._safe_net import bounded_download_to_file
         print(f'Downloading: "{url}" to {cached_file}\n')
-        download_url_to_file(url, cached_file, hash_prefix=None, progress=progress)
+        bounded_download_to_file(url, cached_file, connect_timeout=10, read_timeout=30, total_timeout=300, max_bytes=2 * 1024 * 1024 * 1024, allow_redirects=True, validate_ssrf=True)
     return cached_file

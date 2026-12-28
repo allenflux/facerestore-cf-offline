@@ -15,25 +15,18 @@ _om = _load_offline_mem_helper()
 import os
 import sys
 repo_dir = os.path.dirname(os.path.realpath(__file__))
-sys.path.insert(0, repo_dir)
 from comfy import model_management
 import torch
 import comfy.utils
 import numpy as np
-import cv2
+from ._offline_cv2 import cv2
 import math
-from facelib.utils.face_restoration_helper import FaceRestoreHelper
-from facelib.detection.retinaface import retinaface
 from torchvision.transforms.functional import normalize
-from comfy_extras.chainner_models import model_loading
 import folder_paths
-from basicsr.utils.registry import ARCH_REGISTRY
 # import codeformer_arch
 
 dir_facerestore_models = os.path.join(folder_paths.models_dir, "facerestore_models")
 dir_facedetection_models = os.path.join(folder_paths.models_dir, "facedetection")
-os.makedirs(dir_facerestore_models, exist_ok=True)
-os.makedirs(dir_facedetection_models, exist_ok=True)
 folder_paths.folder_names_and_paths["facerestore_models"] = ([dir_facerestore_models], folder_paths.supported_pt_extensions)
 folder_paths.folder_names_and_paths["facedetection_models"] = ([dir_facedetection_models], folder_paths.supported_pt_extensions)
 
@@ -147,6 +140,7 @@ class FaceRestoreCFWithModel:
         device = model_management.get_torch_device()
         facerestore_model.to(device)
         if self.face_helper is None:
+            from .facelib.utils.face_restoration_helper import FaceRestoreHelper
             self.face_helper = FaceRestoreHelper(1, face_size=512, crop_ratio=(1, 1), det_model=facedetection, save_ext='png', use_parse=True, device=device)
 
         image_np = 255. * image.cpu().numpy()
@@ -226,6 +220,7 @@ class CropFace:
     def crop_face(self, image, facedetection):
         device = model_management.get_torch_device()
         if self.face_helper is None:
+            from .facelib.utils.face_restoration_helper import FaceRestoreHelper
             self.face_helper = FaceRestoreHelper(1, face_size=512, crop_ratio=(1, 1), det_model=facedetection, save_ext='png', use_parse=True, device=device)
 
         image_np = 255. * image.cpu().numpy()
@@ -288,25 +283,28 @@ class FaceRestoreModelLoader:
     #     return (out, )
 
     def load_model(self, model_name):
+        model_path = folder_paths.get_full_path("facerestore_models", model_name) if model_name else None
+        if not model_path or not os.path.isfile(model_path):
+            raise FileNotFoundError(f"FaceRestoreModelLoader 缺少 {model_name!r}。请在 ComfyUI/models/facerestore_models/ 放置对应的本地权重，刷新列表后用 model_name 选择实际文件。")
         if "codeformer" in model_name.lower():
             print(f'\tLoading CodeFormer: {model_name}')
-            model_path = folder_paths.get_full_path("facerestore_models", model_name)
             device = model_management.get_torch_device()
-            codeformer_net = ARCH_REGISTRY.get("CodeFormer")(
+            from .basicsr.archs.codeformer_arch import CodeFormer
+            codeformer_net = CodeFormer(
                 dim_embd=512,
                 codebook_size=1024,
                 n_head=8,
                 n_layers=9,
                 connect_list=["32", "64", "128", "256"],
             ).to(device)
-            checkpoint = torch.load(model_path)["params_ema"]
+            checkpoint = torch.load(model_path, map_location="cpu", weights_only=True)["params_ema"]
             codeformer_net.load_state_dict(checkpoint)
             out = codeformer_net.eval()  
             return (out, )
         else:
-            model_path = folder_paths.get_full_path("facerestore_models", model_name)
             sd = comfy.utils.load_torch_file(model_path, safe_load=True)
-            out = model_loading.load_state_dict(sd).eval()
+            from spandrel import ModelLoader
+            out = ModelLoader().load_from_state_dict(sd).eval()
             return (out, )
 
 NODE_CLASS_MAPPINGS = {

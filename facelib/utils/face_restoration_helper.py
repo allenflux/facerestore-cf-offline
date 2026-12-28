@@ -1,12 +1,12 @@
-import cv2
+from ..._offline_cv2 import cv2
 import numpy as np
 import os
 import torch
 from torchvision.transforms.functional import normalize
 
-from facelib.detection import init_detection_model
-from facelib.parsing import init_parsing_model
-from facelib.utils.misc import img2tensor, imwrite
+from ...facelib.detection import init_detection_model
+from ...facelib.parsing import init_parsing_model
+from ...facelib.utils.misc import img2tensor, imwrite
 
 
 def get_largest_face(det_faces, h, w):

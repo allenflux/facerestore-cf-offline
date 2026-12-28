@@ -1,7 +1,8 @@
 [project]
+license = { file = "LICENSE" }
 name = "facerestore-cf-offline"
 description = "Offline-ready, memory-guarded repackaging of facerestore_cf with zero startup pip/network side effects and preflight RAM/VRAM OOM guards."
-version = "1.0.1"
+version = "1.0.4"
 dependencies = []
 
 [project.urls]
@@ -9,6 +10,6 @@ Repository = "https://github.com/allenflux/facerestore-cf-offline"
 Upstream = "https://github.com/mav-rik/facerestore_cf"
 
 [tool.comfy]
-PublisherId = "thirdparty"
+PublisherId = "allenflux"
 DisplayName = "facerestore_cf (Offline)"
 Icon = ""

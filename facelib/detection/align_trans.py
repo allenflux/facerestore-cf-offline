@@ -1,4 +1,4 @@
-import cv2
+from ..._offline_cv2 import cv2
 import numpy as np
 
 from .matlab_cp2tform import get_similarity_transform_for_cv2

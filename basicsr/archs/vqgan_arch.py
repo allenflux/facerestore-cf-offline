@@ -8,8 +8,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 import copy
-from basicsr.utils import get_root_logger
-from basicsr.utils.registry import ARCH_REGISTRY
+from ...basicsr.utils import get_root_logger
+from ...basicsr.utils.registry import ARCH_REGISTRY
 
 def normalize(in_channels):
     return torch.nn.GroupNorm(num_groups=32, num_channels=in_channels, eps=1e-6, affine=True)
@@ -372,12 +372,12 @@ class VQAutoEncoder(nn.Module):
         )
 
         if model_path is not None:
-            chkpt = torch.load(model_path, map_location='cpu')
+            chkpt = torch.load(model_path, map_location='cpu', weights_only=True)
             if 'params_ema' in chkpt:
-                self.load_state_dict(torch.load(model_path, map_location='cpu')['params_ema'])
+                self.load_state_dict(torch.load(model_path, map_location='cpu', weights_only=True)['params_ema'])
                 logger.info(f'vqgan is loaded from: {model_path} [params_ema]')
             elif 'params' in chkpt:
-                self.load_state_dict(torch.load(model_path, map_location='cpu')['params'])
+                self.load_state_dict(torch.load(model_path, map_location='cpu', weights_only=True)['params'])
                 logger.info(f'vqgan is loaded from: {model_path} [params]')
             else:
                 raise ValueError(f'Wrong params!')
@@ -423,11 +423,11 @@ class VQGANDiscriminator(nn.Module):
         self.main = nn.Sequential(*layers)
 
         if model_path is not None:
-            chkpt = torch.load(model_path, map_location='cpu')
+            chkpt = torch.load(model_path, map_location='cpu', weights_only=True)
             if 'params_d' in chkpt:
-                self.load_state_dict(torch.load(model_path, map_location='cpu')['params_d'])
+                self.load_state_dict(torch.load(model_path, map_location='cpu', weights_only=True)['params_d'])
             elif 'params' in chkpt:
-                self.load_state_dict(torch.load(model_path, map_location='cpu')['params'])
+                self.load_state_dict(torch.load(model_path, map_location='cpu', weights_only=True)['params'])
             else:
                 raise ValueError(f'Wrong params!')
 
